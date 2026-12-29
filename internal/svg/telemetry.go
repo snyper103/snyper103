@@ -93,7 +93,14 @@ func RenderTelemetry(data github.TelemetryData, theme Theme) (string, error) {
 		updatedLabel = "UPDATED " + data.GeneratedAt.UTC().Format("2006-01-02 15:04 UTC")
 	}
 
-	linePath, areaPath := buildWaveformPaths(data.WeeklyCounts, 300, 860, 90, 158)
+	thirdLabel := "PUBLIC REPOS"
+	thirdValue := fmt.Sprintf("%s active", formatInt(data.PublicRepos))
+	if data.TotalStars >= 10 {
+		thirdLabel = "PUBLIC REPOS / STARS"
+		thirdValue = fmt.Sprintf("%s / %s", formatInt(data.PublicRepos), formatInt(data.TotalStars))
+	}
+
+	barsSVG := buildThroughputBars(data.WeeklyCounts, 300, 860, 90, 158, p)
 	langBar, langLegend := buildLanguageSection(data.Languages, p)
 
 	var b strings.Builder
@@ -103,7 +110,7 @@ func RenderTelemetry(data github.TelemetryData, theme Theme) (string, error) {
 	b.WriteByte('\n')
 	fmt.Fprintf(&b, `  <title id="telTitle%s">Live GitHub Engineering Telemetry — @%s</title>`, p.idSuffix, username)
 	b.WriteByte('\n')
-	fmt.Fprintf(&b, `  <desc id="telDesc%s">Public telemetry for @%s: %s contributions in the last 12 months across %d active weeks and %d public repositories.</desc>`,
+	fmt.Fprintf(&b, `  <desc id="telDesc%s">Public telemetry for @%s: %s contributions in the last 12 months across %d active weeks and %d active public repositories.</desc>`,
 		p.idSuffix, username, formatInt(data.TotalContributions), data.ActiveWeeks, data.PublicRepos)
 	b.WriteByte('\n')
 
@@ -112,9 +119,9 @@ func RenderTelemetry(data github.TelemetryData, theme Theme) (string, error) {
       <stop offset="0%%" stop-color="%s" />
       <stop offset="100%%" stop-color="%s" />
     </linearGradient>
-    <linearGradient id="areaFill%s" x1="0%%" y1="0%%" x2="0%%" y2="100%%">
-      <stop offset="0%%" stop-color="%s" stop-opacity="0.34" />
-      <stop offset="100%%" stop-color="%s" stop-opacity="0.02" />
+    <linearGradient id="barFill%s" x1="0%%" y1="0%%" x2="0%%" y2="100%%">
+      <stop offset="0%%" stop-color="%s" />
+      <stop offset="100%%" stop-color="%s" />
     </linearGradient>
     <clipPath id="langBarClip%s">
       <rect x="24" y="190" width="852" height="8" rx="4" />
@@ -151,33 +158,31 @@ func RenderTelemetry(data github.TelemetryData, theme Theme) (string, error) {
 
   <rect x="24" y="100" width="240" height="34" rx="7" fill="%s" stroke="%s" stroke-width="1" />
   <text x="36" y="121" class="mono" font-size="10" fill="%s">ACTIVE / PEAK WK</text>
-  <text x="252" y="121" class="mono" font-size="12.5" font-weight="700" fill="%s" text-anchor="end">%dw · %d/wk</text>
+  <text x="252" y="121" class="mono" font-size="12.5" font-weight="700" fill="%s" text-anchor="end">%d/52w · %d/wk</text>
 
   <rect x="24" y="142" width="240" height="34" rx="7" fill="%s" stroke="%s" stroke-width="1" />
-  <text x="36" y="163" class="mono" font-size="10" fill="%s">PUBLIC REPOS / STARS</text>
-  <text x="252" y="163" class="mono" font-size="12.5" font-weight="700" fill="%s" text-anchor="end">%s / %s</text>
+  <text x="36" y="163" class="mono" font-size="10" fill="%s">%s</text>
+  <text x="252" y="163" class="mono" font-size="12.5" font-weight="700" fill="%s" text-anchor="end">%s</text>
 `,
 		p.surface, p.border, p.textSecondary, p.textPrimary, formatInt(data.TotalContributions),
 		p.surface, p.border, p.textSecondary, p.accentText, data.ActiveWeeks, data.PeakWeekly,
-		p.surface, p.border, p.textSecondary, p.secondaryText, formatInt(data.PublicRepos), formatInt(data.TotalStars),
+		p.surface, p.border, p.textSecondary, thirdLabel, p.secondaryText, thirdValue,
 	)
 
-	// Right 52-Week Throughput Area Chart
+	// Right 52-Week Throughput Bar Chart
 	fmt.Fprintf(&b, `  <rect x="284" y="58" width="592" height="118" rx="8" fill="%s" stroke="%s" stroke-width="1" />
   <text x="300" y="76" class="mono" font-size="10" fill="%s" letter-spacing="0.8">52-WEEK CONTRIBUTION THROUGHPUT</text>
   <text x="860" y="76" class="mono" font-size="10" fill="%s" text-anchor="end">PEAK: %d/WK</text>
   <line x1="300" y1="90" x2="860" y2="90" stroke="%s" stroke-width="1" stroke-dasharray="3 4" />
   <line x1="300" y1="124" x2="860" y2="124" stroke="%s" stroke-width="1" stroke-dasharray="3 4" />
   <line x1="300" y1="158" x2="860" y2="158" stroke="%s" stroke-width="1" />
-  <path d="%s" fill="url(#areaFill%s)" />
-  <path d="%s" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-  <text x="300" y="170" class="mono" font-size="9" fill="%s">-52w</text>
+%s  <text x="300" y="170" class="mono" font-size="9" fill="%s">-52w</text>
   <text x="580" y="170" class="mono" font-size="9" fill="%s" text-anchor="middle">-26w</text>
   <text x="860" y="170" class="mono" font-size="9" fill="%s" text-anchor="end">NOW</text>
 `,
 		p.surface, p.border, p.textSecondary, p.accentText, data.PeakWeekly,
 		p.gridLine, p.gridLine, p.gridLine,
-		areaPath, p.idSuffix, linePath, p.accentStroke,
+		barsSVG,
 		p.textSecondary, p.textSecondary, p.textSecondary,
 	)
 
@@ -189,60 +194,51 @@ func RenderTelemetry(data github.TelemetryData, theme Theme) (string, error) {
 	return b.String(), nil
 }
 
-func buildWaveformPaths(counts []int, minX, maxX, topY, bottomY float64) (string, string) {
-	if len(counts) == 0 {
-		line := fmt.Sprintf("M %.1f %.1f L %.1f %.1f", minX, bottomY, maxX, bottomY)
-		area := fmt.Sprintf("%s L %.1f %.1f L %.1f %.1f Z", line, maxX, bottomY, minX, bottomY)
-		return line, area
+func buildThroughputBars(counts []int, minX, maxX, topY, bottomY float64, p palette) string {
+	series := counts
+	if len(series) == 0 {
+		series = make([]int, 52)
 	}
 
 	maxVal := 0
-	for _, c := range counts {
+	for _, c := range series {
 		if c > maxVal {
 			maxVal = c
 		}
 	}
 
-	if len(counts) == 1 {
-		y := bottomY
-		if maxVal > 0 {
-			y = topY
-		}
-		line := fmt.Sprintf("M %.1f %.1f L %.1f %.1f", minX, y, maxX, y)
-		area := fmt.Sprintf("%s L %.1f %.1f L %.1f %.1f Z", line, maxX, bottomY, minX, bottomY)
-		return line, area
+	n := len(series)
+	slot := (maxX - minX) / float64(n)
+	barW := math.Min(slot*0.64, 12.0)
+	if barW < 3.0 {
+		barW = 3.0
 	}
+	availH := bottomY - topY
 
-	stepX := (maxX - minX) / float64(len(counts)-1)
-	height := bottomY - topY
-
-	var line strings.Builder
-	for i, c := range counts {
-		x := minX + float64(i)*stepX
-		y := bottomY
-		if maxVal > 0 && c > 0 {
-			ratio := float64(c) / float64(maxVal)
-			if math.IsNaN(ratio) || math.IsInf(ratio, 0) {
-				ratio = 0
-			}
-			y = bottomY - ratio*height
+	var b strings.Builder
+	for i, c := range series {
+		x := minX + float64(i)*slot + (slot-barW)/2.0
+		if maxVal <= 0 || c <= 0 {
+			fmt.Fprintf(&b, `  <rect x="%.1f" y="%.1f" width="%.1f" height="2.5" rx="1.2" fill="%s" />`+"\n",
+				x, bottomY-2.5, barW, p.barTrack)
+			continue
 		}
-		if i == 0 {
-			fmt.Fprintf(&line, "M %.1f %.1f", x, y)
-		} else {
-			fmt.Fprintf(&line, " L %.1f %.1f", x, y)
+		ratio := float64(c) / float64(maxVal)
+		if math.IsNaN(ratio) || math.IsInf(ratio, 0) {
+			ratio = 0
 		}
+		h := math.Max(5.0, ratio*availH)
+		y := bottomY - h
+		fmt.Fprintf(&b, `  <rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="2" fill="url(#barFill%s)" />`+"\n",
+			x, y, barW, h, p.idSuffix)
 	}
-
-	lineStr := line.String()
-	areaStr := fmt.Sprintf("%s L %.1f %.1f L %.1f %.1f Z", lineStr, maxX, bottomY, minX, bottomY)
-	return lineStr, areaStr
+	return b.String()
 }
 
 func buildLanguageSection(langs []github.LanguageStat, p palette) (string, string) {
 	if len(langs) == 0 {
 		bar := fmt.Sprintf(`  <rect x="24" y="190" width="852" height="8" rx="4" fill="%s" />`+"\n", p.barTrack)
-		legend := fmt.Sprintf(`  <text x="24" y="216" class="mono" font-size="10.5" fill="%s">No public repository language telemetry available yet.</text>`+"\n", p.textSecondary)
+		legend := fmt.Sprintf(`  <text x="24" y="216" class="mono" font-size="10.5" fill="%s">No active public repository language telemetry available yet.</text>`+"\n", p.textSecondary)
 		return bar, legend
 	}
 
@@ -275,13 +271,21 @@ func buildLanguageSection(langs []github.LanguageStat, p palette) (string, strin
 	for i, lang := range langs {
 		baseX := 24.0 + float64(i)*slotWidth
 		color := safeColor(lang.Color, p.accentStroke)
-		name := html.EscapeString(lang.Name)
+		name := html.EscapeString(truncateLabel(lang.Name, 11))
 		fmt.Fprintf(&legend, `  <circle cx="%.1f" cy="212" r="4" fill="%s" />`+"\n", baseX+4, color)
 		fmt.Fprintf(&legend, `  <text x="%.1f" y="216" class="mono" font-size="10.5" fill="%s">%s <tspan fill="%s">%.1f%%</tspan></text>`+"\n",
 			baseX+14, p.textPrimary, name, p.textSecondary, lang.Percentage)
 	}
 
 	return bar.String(), legend.String()
+}
+
+func truncateLabel(s string, maxRunes int) string {
+	runes := []rune(strings.TrimSpace(s))
+	if len(runes) <= maxRunes || maxRunes < 2 {
+		return string(runes)
+	}
+	return string(runes[:maxRunes-1]) + "…"
 }
 
 func safeColor(raw, fallback string) string {

@@ -41,6 +41,9 @@ func TestRenderTelemetryValidXMLBothThemes(t *testing.T) {
 			if !strings.Contains(out, "1,248") {
 				t.Errorf("expected formatted contribution count 1,248 in %s svg", theme)
 			}
+			if !strings.Contains(out, "PUBLIC REPOS / STARS") {
+				t.Errorf("expected stars label when TotalStars >= 10 in %s svg", theme)
+			}
 			if !strings.Contains(out, "UPDATED 2026-12-28 04:17 UTC") {
 				t.Errorf("missing UTC timestamp in %s svg", theme)
 			}
@@ -48,12 +51,14 @@ func TestRenderTelemetryValidXMLBothThemes(t *testing.T) {
 	}
 }
 
-func TestRenderTelemetryEscapesXMLAndHandlesEmptyData(t *testing.T) {
+func TestRenderTelemetryHidesLowStarCountAndEscapesXML(t *testing.T) {
 	edge := github.TelemetryData{
 		Username:     `snyper&<script>"103`,
+		PublicRepos:  6,
+		TotalStars:   1,
 		WeeklyCounts: nil,
 		Languages: []github.LanguageStat{
-			{Name: "C++ & <DSL>", Color: `"><script>`, Bytes: 100, Percentage: 100.0},
+			{Name: "Jupyter Notebook & <DSL>", Color: `"><script>`, Bytes: 100, Percentage: 100.0},
 		},
 	}
 
@@ -65,6 +70,12 @@ func TestRenderTelemetryEscapesXMLAndHandlesEmptyData(t *testing.T) {
 
 	if strings.Contains(out, "<script>") {
 		t.Fatal("unescaped <script> tag detected in SVG output")
+	}
+	if strings.Contains(out, "PUBLIC REPOS / STARS") {
+		t.Fatal("should omit stars counter when TotalStars < 10")
+	}
+	if !strings.Contains(out, "6 active") {
+		t.Fatal("expected clean active repo count label")
 	}
 	if strings.Contains(out, "NaN") || strings.Contains(out, "Inf") {
 		t.Fatal("invalid floating point coordinate detected in SVG output")

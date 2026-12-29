@@ -2,7 +2,7 @@ name: Sync Profile Telemetry
 
 on:
   schedule:
-    # Runs once daily at 04:17 UTC (replaces the broken "* */12 * * *" schedule)
+    # Runs once daily at 04:17 UTC
     - cron: "17 4 * * *"
   workflow_dispatch:
 
@@ -37,10 +37,10 @@ jobs:
 
       - name: Generate live telemetry SVGs
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PROFILE_METRICS_TOKEN || secrets.GITHUB_TOKEN }}
           PROFILE_USER: ${{ github.repository_owner }}
         run: |
-          go run ./cmd/profilegen -user "${PROFILE_USER}" -out assets
+          go run ./cmd/profilegen -user "${PROFILE_USER}" -out assets -exclude-langs "C#,MATLAB,TeX"
 
       - name: Commit updated telemetry assets
         run: |

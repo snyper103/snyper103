@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-func TestFetchTelemetrySuccess(t *testing.T) {
+func TestFetchTelemetrySuccessAndFilters(t *testing.T) {
 	fixedTime := time.Date(2026, 12, 28, 4, 17, 0, 0, time.UTC)
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -29,7 +29,6 @@ func TestFetchTelemetrySuccess(t *testing.T) {
 			t.Errorf("expected login snyper103, got %v", body.Variables["login"])
 		}
 
-		// Build 54 weeks to verify trailing 52-week truncation.
 		type day struct {
 			ContributionCount int `json:"contributionCount"`
 		}
@@ -52,25 +51,37 @@ func TestFetchTelemetrySuccess(t *testing.T) {
 						},
 					},
 					"repositories": map[string]any{
-						"totalCount": 12,
+						"totalCount": 3,
 						"nodes": []map[string]any{
 							{
+								"isArchived":     false,
 								"stargazerCount": 15,
 								"languages": map[string]any{
 									"edges": []map[string]any{
 										{"size": 5000, "node": map[string]any{"name": "Go", "color": "#00ADD8"}},
 										{"size": 2500, "node": map[string]any{"name": "Java", "color": "#b07219"}},
 										{"size": 1000, "node": map[string]any{"name": "Python", "color": "invalid"}},
+										{"size": 9000, "node": map[string]any{"name": "C#", "color": "#178600"}},
 									},
 								},
 							},
 							{
+								"isArchived":     false,
 								"stargazerCount": 5,
 								"languages": map[string]any{
 									"edges": []map[string]any{
 										{"size": 800, "node": map[string]any{"name": "Kotlin", "color": "#A97BFF"}},
 										{"size": 400, "node": map[string]any{"name": "Shell", "color": "#89e051"}},
 										{"size": 300, "node": map[string]any{"name": "Makefile", "color": "#427819"}},
+									},
+								},
+							},
+							{
+								"isArchived":     true,
+								"stargazerCount": 99,
+								"languages": map[string]any{
+									"edges": []map[string]any{
+										{"size": 99999, "node": map[string]any{"name": "MATLAB", "color": "#e16737"}},
 									},
 								},
 							},
@@ -89,6 +100,7 @@ func TestFetchTelemetrySuccess(t *testing.T) {
 		WithEndpoint(srv.URL),
 		WithHTTPClient(srv.Client()),
 		WithClock(func() time.Time { return fixedTime }),
+		WithExcludeLanguages([]string{"c#"}),
 	)
 
 	got, err := client.FetchTelemetry(context.Background(), "snyper103")
@@ -105,8 +117,8 @@ func TestFetchTelemetrySuccess(t *testing.T) {
 	if got.TotalContributions != 1431 {
 		t.Errorf("TotalContributions = %d, want 1431", got.TotalContributions)
 	}
-	if got.PublicRepos != 12 || got.TotalStars != 20 {
-		t.Errorf("PublicRepos/TotalStars = %d/%d, want 12/20", got.PublicRepos, got.TotalStars)
+	if got.PublicRepos != 2 || got.TotalStars != 20 {
+		t.Errorf("PublicRepos/TotalStars = %d/%d, want 2/20 (archived excluded)", got.PublicRepos, got.TotalStars)
 	}
 	if len(got.WeeklyCounts) != 52 {
 		t.Fatalf("len(WeeklyCounts) = %d, want 52", len(got.WeeklyCounts))
@@ -128,6 +140,11 @@ func TestFetchTelemetrySuccess(t *testing.T) {
 	}
 	if got.Languages[4].Name != "Other" || got.Languages[4].Bytes != 700 {
 		t.Errorf("expected Other bucket with 700 bytes, got %+v", got.Languages[4])
+	}
+	for _, lang := range got.Languages {
+		if lang.Name == "C#" || lang.Name == "MATLAB" {
+			t.Errorf("excluded/archived language %q leaked into results", lang.Name)
+		}
 	}
 }
 

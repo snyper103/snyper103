@@ -18,15 +18,17 @@ func main() {
 	user := flag.String("user", "snyper103", "GitHub username to collect public telemetry for")
 	outDir := flag.String("out", "assets", "Directory where generated SVG files will be written")
 	timeout := flag.Duration("timeout", 20*time.Second, "Maximum execution timeout for GitHub API calls")
+	includeArchived := flag.Bool("include-archived", false, "Include archived public repositories in metrics and language stats")
+	excludeLangs := flag.String("exclude-langs", "", "Comma-separated list of language names to omit from the language bar")
 	flag.Parse()
 
-	if err := run(*user, *outDir, *timeout); err != nil {
+	if err := run(*user, *outDir, *timeout, *includeArchived, parseCSV(*excludeLangs)); err != nil {
 		fmt.Fprintf(os.Stderr, "profilegen error: %v\n", err)
 		os.Exit(1)
 	}
 }
 
-func run(user, outDir string, timeout time.Duration) error {
+func run(user, outDir string, timeout time.Duration, includeArchived bool, excludeLangs []string) error {
 	username := strings.TrimSpace(user)
 	if username == "" {
 		return errors.New("username must not be empty")
@@ -40,7 +42,11 @@ func run(user, outDir string, timeout time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
-	client := github.NewClient(token)
+	client := github.NewClient(
+		token,
+		github.WithIncludeArchived(includeArchived),
+		github.WithExcludeLanguages(excludeLangs),
+	)
 	telemetry, err := client.FetchTelemetry(ctx, username)
 	if err != nil {
 		return fmt.Errorf("fetch telemetry: %w", err)
@@ -76,6 +82,20 @@ func run(user, outDir string, timeout time.Duration) error {
 		telemetry.TotalStars,
 	)
 	return nil
+}
+
+func parseCSV(raw string) []string {
+	if strings.TrimSpace(raw) == "" {
+		return nil
+	}
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if trimmed := strings.TrimSpace(p); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	return out
 }
 
 func writeFileAtomic(targetPath string, content []byte) error {

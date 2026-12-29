@@ -44,6 +44,7 @@ query($login: String!) {
     ) {
       totalCount
       nodes {
+        isArchived
         stargazerCount
         languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
           edges {
@@ -111,12 +112,32 @@ func WithClock(now func() time.Time) Option {
 	}
 }
 
+// WithIncludeArchived controls whether archived repositories are included in stats.
+func WithIncludeArchived(include bool) Option {
+	return func(c *Client) {
+		c.excludeArchived = !include
+	}
+}
+
+// WithExcludeLanguages omits specific language names (case-insensitive) from aggregation.
+func WithExcludeLanguages(langs []string) Option {
+	return func(c *Client) {
+		for _, lang := range langs {
+			if normalized := strings.ToLower(strings.TrimSpace(lang)); normalized != "" {
+				c.excludedLangs[normalized] = struct{}{}
+			}
+		}
+	}
+}
+
 // Client fetches public profile telemetry from the GitHub GraphQL API.
 type Client struct {
-	endpoint   string
-	token      string
-	httpClient *http.Client
-	now        func() time.Time
+	endpoint        string
+	token           string
+	httpClient      *http.Client
+	now             func() time.Time
+	excludeArchived bool
+	excludedLangs   map[string]struct{}
 }
 
 // NewClient creates a new GitHub telemetry client.
@@ -127,7 +148,9 @@ func NewClient(token string, opts ...Option) *Client {
 		httpClient: &http.Client{
 			Timeout: 15 * time.Second,
 		},
-		now: func() time.Time { return time.Now().UTC() },
+		now:             func() time.Time { return time.Now().UTC() },
+		excludeArchived: true,
+		excludedLangs:   make(map[string]struct{}),
 	}
 	for _, opt := range opts {
 		opt(c)
@@ -157,7 +180,8 @@ type graphQLResponse struct {
 			Repositories struct {
 				TotalCount int `json:"totalCount"`
 				Nodes      []struct {
-					StargazerCount int `json:"stargazerCount"`
+					IsArchived     bool `json:"isArchived"`
+					StargazerCount int  `json:"stargazerCount"`
 					Languages      struct {
 						Edges []struct {
 							Size int64 `json:"size"`
@@ -203,7 +227,7 @@ func (c *Client) FetchTelemetry(ctx context.Context, username string) (Telemetry
 	req.Header.Set("Authorization", "Bearer "+c.token)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "snyper103-profilegen/1.0")
+	req.Header.Set("User-Agent", "snyper103-profilegen/1.1")
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -259,15 +283,23 @@ func (c *Client) FetchTelemetry(ctx context.Context, username string) (Telemetry
 		}
 	}
 
+	activeRepos := 0
 	totalStars := 0
 	langTotals := make(map[string]LanguageStat)
 	var totalBytes int64
 
 	for _, repo := range user.Repositories.Nodes {
+		if c.excludeArchived && repo.IsArchived {
+			continue
+		}
+		activeRepos++
 		totalStars += repo.StargazerCount
 		for _, edge := range repo.Languages.Edges {
 			name := strings.TrimSpace(edge.Node.Name)
 			if name == "" || edge.Size <= 0 {
+				continue
+			}
+			if _, excluded := c.excludedLangs[strings.ToLower(name)]; excluded {
 				continue
 			}
 			entry := langTotals[name]
@@ -281,6 +313,11 @@ func (c *Client) FetchTelemetry(ctx context.Context, username string) (Telemetry
 		}
 	}
 
+	publicRepoCount := activeRepos
+	if !c.excludeArchived && user.Repositories.TotalCount > publicRepoCount {
+		publicRepoCount = user.Repositories.TotalCount
+	}
+
 	languages := aggregateLanguages(langTotals, totalBytes)
 
 	resolvedLogin := user.Login
@@ -292,7 +329,7 @@ func (c *Client) FetchTelemetry(ctx context.Context, username string) (Telemetry
 		Username:           resolvedLogin,
 		GeneratedAt:        c.now().UTC(),
 		TotalContributions: cal.TotalContributions,
-		PublicRepos:        user.Repositories.TotalCount,
+		PublicRepos:        publicRepoCount,
 		TotalStars:         totalStars,
 		ActiveWeeks:        activeWeeks,
 		PeakWeekly:         peakWeekly,
