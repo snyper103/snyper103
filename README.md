@@ -26,24 +26,12 @@ flowchart LR
 
 | System & Domain | Verified Scale & Outcome | Architecture & Stack |
 | --- | --- | --- |
-| **Cloud-Native Threat Inspection**<br>
-
-<br>*Itaú Unibanco · Cybersecurity* | Scaled peak load throughput **~19x** (**~130 → 2,500+ req/s**), replacing a blocking monolith with FinOps efficiency | `Go` `AWS (ECS, S3, SQS, SNS, DynamoDB)` `EDA` `Backpressure` `Datadog` |
-| **Detection Ecosystem Re-Architecture**<br>
-
-<br>*Axur · Digital Risk Protection* | Co-engineered **~15,000x** monthly capacity growth (**1M/mo → 500M+ detections/day**) with high availability | `Java` `Kotlin` `Python` `Apache Spark` `Redis` `AWS` |
-| **Edge Deduplication Engine**<br>
-
-<br>*Axur · Ingestion & FinOps* | Filtered redundant leak events at the ingestion boundary, substantially cutting cloud storage & downstream compute spend | `Distributed Caching` `Redis` `High-Throughput Pipelines` `FinOps` |
-| **Distributed Signal Orchestrator**<br>
-
-<br>*Axur · Data Leakage Squad* | Processed **~100M threat signals/month** with tenant correlation, metadata enrichment, and lower detection latency | `Java (Spring Boot)` `RabbitMQ` `DDD` `TDD` `Microservices` |
-| **Custom Search DSL & Compiler**<br>
-
-<br>*Axur · Investigation API* | Built a query language & compiler from scratch (**lexer, parser, AST, execution engine**), expanding analytics & cutting support tickets | `Compiler Design` `Elasticsearch` `PostgreSQL` `RESTful APIs` |
-| **Secret Detection & Real-Time ML**<br>
-
-<br>*Axur · Technical Owner* | Integrated real-time ML inference into the distributed pipeline, drastically reducing false positives; led roadmap & RFC API standards | `Technical Ownership` `ML Integration` `Markdown RFCs` `Opsgenie` |
+| **Cloud-Native Threat Inspection**<br> <br>*Itaú Unibanco · Cybersecurity* | Scaled peak load throughput **~19x** (**~130 → 2,500+ req/s**), replacing a blocking monolith with FinOps efficiency | `Go` `AWS (ECS, S3, SQS, SNS, DynamoDB)` `EDA` `Backpressure` `Datadog` |
+| **Detection Ecosystem Re-Architecture**<br> <br>*Axur · Digital Risk Protection* | Co-engineered **~15,000x** monthly capacity growth (**1M/mo → 500M+ detections/day**) with high availability | `Java` `Kotlin` `Python` `Apache Spark` `Redis` `AWS` |
+| **Edge Deduplication Engine**<br> <br>*Axur · Ingestion & FinOps* | Filtered redundant leak events at the ingestion boundary, substantially cutting cloud storage & downstream compute spend | `Distributed Caching` `Redis` `High-Throughput Pipelines` `FinOps` |
+| **Distributed Signal Orchestrator**<br> <br>*Axur · Data Leakage Squad* | Processed **~100M threat signals/month** with tenant correlation, metadata enrichment, and lower detection latency | `Java (Spring Boot)` `RabbitMQ` `DDD` `TDD` `Microservices` |
+| **Custom Search DSL & Compiler**<br> <br>*Axur · Investigation API* | Built a query language & compiler from scratch (**lexer, parser, AST, execution engine**), expanding analytics & cutting support tickets | `Compiler Design` `Elasticsearch` `PostgreSQL` `RESTful APIs` |
+| **Secret Detection & Real-Time ML**<br> <br>*Axur · Technical Owner* | Integrated real-time ML inference into the distributed pipeline, drastically reducing false positives; led roadmap & RFC API standards | `Technical Ownership` `ML Integration` `Markdown RFCs` `Opsgenie` |
 
 ### Live Engineering Telemetry
 
