@@ -1,0 +1,55 @@
+name: Sync Profile Telemetry
+
+on:
+  schedule:
+    # Runs once daily at 04:17 UTC (replaces the broken "* */12 * * *" schedule)
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: telemetry-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Test & Generate Telemetry SVGs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go from go.mod
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Run static analysis and unit tests
+        run: |
+          go vet ./...
+          go test -race -count=1 -v ./...
+
+      - name: Generate live telemetry SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
+        run: |
+          go run ./cmd/profilegen -user "${PROFILE_USER}" -out assets
+
+      - name: Commit updated telemetry assets
+        run: |
+          git add assets/telemetry-dark.svg assets/telemetry-light.svg
+          if git diff --cached --quiet; then
+            echo "No telemetry changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(telemetry): refresh daily GitHub telemetry SVGs"
+          git push

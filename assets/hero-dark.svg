@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 265" width="900" height="265" role="img" aria-labelledby="heroTitleDark heroDescDark">
+  <title id="heroTitleDark">Gabriel A. S. Braga — Software Engineer | Backend, Distributed Systems &amp; Cybersecurity</title>
+  <desc id="heroDescDark">Control plane header displaying key engineering milestones: 500M+ detections/day, 2,500+ req/s peak throughput in Go/AWS, ~100M signals/month orchestrator, and Top 8 ICPC Regional.</desc>
+  <defs>
+    <linearGradient id="heroBgDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <linearGradient id="traceGradDark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="dotGridDark" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#8b949e" opacity="0.12" />
+    </pattern>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+      .pulse-ring { transform-box: fill-box; transform-origin: center; animation: pulseRing 2.4s ease-out infinite; }
+      .signal-trace { stroke-dasharray: 120 740; animation: signalMove 4.2s linear infinite; }
+      @keyframes pulseRing {
+        0% { transform: scale(1); opacity: 0.85; }
+        75% { transform: scale(2.6); opacity: 0; }
+        100% { transform: scale(2.6); opacity: 0; }
+      }
+      @keyframes signalMove {
+        0% { stroke-dashoffset: 860; }
+        100% { stroke-dashoffset: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pulse-ring, .signal-trace { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="898" height="263" rx="14" fill="url(#heroBgDark)" stroke="#30363d" stroke-width="1.2" />
+  <rect x="2" y="2" width="896" height="261" rx="13" fill="url(#dotGridDark)" />
+
+
+  <circle cx="35" cy="28" r="4" fill="#3fb950" class="pulse-ring" />
+  <circle cx="35" cy="28" r="4" fill="#3fb950" />
+  <text x="48" y="32" class="mono" font-size="10.5" fill="#8b949e" letter-spacing="0.7">STATUS: ONLINE  ·  SÃO PAULO, BR (GLOBAL REMOTE &amp; RELOCATION)</text>
+  <text x="871" y="32" class="mono" font-size="10.5" fill="#38bdf8" text-anchor="end" letter-spacing="0.8">@snyper103 // CONTROL PLANE</text>
+
+
+  <line x1="29" y1="48" x2="871" y2="48" stroke="#30363d" stroke-width="1" />
+  <line x1="29" y1="48" x2="871" y2="48" stroke="url(#traceGradDark)" stroke-width="1.6" class="signal-trace" />
+
+
+  <text x="29" y="88" class="sans" font-size="28" font-weight="700" fill="#e6edf3" letter-spacing="-0.4">GABRIEL A. S. BRAGA</text>
+  <text x="29" y="114" class="sans" font-size="15.5" font-weight="500" fill="#38bdf8">Software Engineer  ·  Backend, Distributed Systems &amp; Cybersecurity</text>
+  <text x="29" y="138" class="mono" font-size="11.5" fill="#8b949e">Go (Golang)  ·  Java  ·  Python  ·  AWS  ·  High-Throughput Event-Driven Architectures</text>
+
+
+  <rect x="29" y="164" width="200" height="74" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1" />
+  <rect x="30" y="178" width="3" height="46" rx="1.5" fill="#38bdf8" />
+  <text x="45" y="184" class="mono" font-size="10" fill="#8b949e" letter-spacing="0.7">DETECTION SCALE</text>
+  <text x="45" y="210" class="mono" font-size="20" font-weight="700" fill="#e6edf3">500M+ /day</text>
+  <text x="45" y="227" class="sans" font-size="10.5" fill="#2dd4bf">~15,000x monthly growth</text>
+
+
+  <rect x="243" y="164" width="200" height="74" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1" />
+  <rect x="244" y="178" width="3" height="46" rx="1.5" fill="#2dd4bf" />
+  <text x="259" y="184" class="mono" font-size="10" fill="#8b949e" letter-spacing="0.7">GO / AWS PEAK LOAD</text>
+  <text x="259" y="210" class="mono" font-size="20" font-weight="700" fill="#e6edf3">2,500+ req/s</text>
+  <text x="259" y="227" class="sans" font-size="10.5" fill="#38bdf8">~19x throughput gain</text>
+
+
+  <rect x="457" y="164" width="200" height="74" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1" />
+  <rect x="458" y="178" width="3" height="46" rx="1.5" fill="#38bdf8" />
+  <text x="473" y="184" class="mono" font-size="10" fill="#8b949e" letter-spacing="0.7">SIGNAL ORCHESTRATOR</text>
+  <text x="473" y="210" class="mono" font-size="20" font-weight="700" fill="#e6edf3">~100M /mo</text>
+  <text x="473" y="227" class="sans" font-size="10.5" fill="#2dd4bf">Event-driven pipelines</text>
+
+
+  <rect x="671" y="164" width="200" height="74" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1" />
+  <rect x="672" y="178" width="3" height="46" rx="1.5" fill="#3fb950" />
+  <text x="687" y="184" class="mono" font-size="10" fill="#8b949e" letter-spacing="0.7">ALGORITHMS · ICPC</text>
+  <text x="687" y="210" class="mono" font-size="20" font-weight="700" fill="#e6edf3">Top 8 PR '20</text>
+  <text x="687" y="227" class="sans" font-size="10.5" fill="#3fb950">SBC Regional Marathon</text>
+</svg>

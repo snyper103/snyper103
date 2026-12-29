@@ -1,47 +1,67 @@
-## 👋 Olá! Eu sou o Gabriel A. S. Braga
-I am a Computer Engineering graduate from UTFPR with solid experience in back-end software development. I am focused on building robust and efficient solutions. During my journey at Axur, I honed my skills in API integration, microservices deployment, and system optimization, applying design patterns, DDD, and TDD to deliver high-quality, scalable software.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
+  <img alt="Gabriel A. S. Braga — Software Engineer | Backend, Distributed Systems &amp; Cybersecurity" src="./assets/hero-dark.svg" width="100%" />
+</picture>
 
-My academic path was characterized by leadership and research initiatives, including mentoring in programming fundamentals and scientific research on digital controls for microgrids. In 2020, I also achieved 8th place in the SBC Programming Marathon regional competition in Paraná.
+> [!IMPORTANT]
+> **Backend & Distributed Systems Engineer** (4+ yrs) architecting mission-critical, high-throughput event-driven platforms and cloud-native security systems on **AWS**. Currently engineering scalable cybersecurity and data protection platforms at **Itaú Unibanco** (Latin America's largest financial institution); previously **Technical Owner** & **Interim Tech Lead** at **Axur** (Digital Risk Protection & Threat Intelligence).
 
-My key competencies include:
-* Programming Languages: Java, Kotlin, Python, C, C++, C#.
-* Frameworks: Spring, Spark, Django.
-* SQL Databases: MySQL, PostgreSQL. 
-* NoSQL Databases: MongoDB, Redis, Elasticsearch.
-* Tools & Technologies: Docker, Jenkins, SonarQube, Liquibase.
-* Methodologies: Agile (Kanban, Scrum), TDD, DDD.
-* Version Control: Git.
-* Observability: Datadog, Grafana.
-* Message Broker: RabbitMQ.
-* Cloud: AWS (RDS, EC2, ECS, SQS, CloudFormation, ElastiCache, etc).
+### Architecture Blueprint — How I Design at Scale
 
-In addition to my technical expertise, I value essential soft skills such as effective communication, teamwork, and organization.
+```mermaid
+flowchart LR
+    A["High-Volume Ingestion"] --> B["Edge Deduplication<br/>FinOps Cost Control"]
+    B --> C["Event Bus &amp; Backpressure<br/>SQS · SNS · RabbitMQ"]
+    C --> D["Concurrent Workers<br/>Go · Java · Non-Blocking I/O"]
+    D --> E["Real-Time ML Scoring<br/>False-Positive Reduction"]
+    D --> F["Custom DSL &amp; Compiler<br/>Lexer · Parser · AST"]
+    E --> G[("Storage &amp; Indexing<br/>DynamoDB · PostgreSQL<br/>Elasticsearch · Redis")]
+    F --> G
+    G -.-> H["End-to-End Telemetry<br/>Datadog · SLOs · RFCs"]
 
-I am always looking for challenges that allow me to collaborate with innovative teams and contribute to impactful technological solutions, with a focus on performance analysis and software optimization.
+```
 
-<div align="center">
-  <a href="https://github.com/snyper103">
-  <img height="150em" src="https://github-readme-stats.vercel.app/api?username=snyper103&show_icons=true&theme=dracula&include_all_commits=true&count_private=true"/>
-  <img height="150em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=snyper103&layout=compact&langs_count=7&theme=dracula"/>
-</div>
-<div style="display: inline_block"><br>
-  <img align="center" alt="Gab-Cembedded" height="30" width="40" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/embeddedc/embeddedc-original.svg">
-  <img align="center" alt="Gab-C" height="30" width="40" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg">
-  <img align="center" alt="Gab-Cpp" height="30" width="40" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg">
-  <img align="center" alt="Gab-Csharp" height="30" width="40" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg">
-  <img align="center" alt="Gab-MATLAB" height="30" width="40" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/matlab/matlab-original.svg">
-  <img align="center" alt="Gab-Python" height="30" width="40" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg">
-  <img align="center" alt="Gab-Latex" height="50" width="40" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/latex/latex-original.svg">
-</div>
-  
-  ##
- 
-<div> 
-  <a href="https://www.instagram.com/gabriel.a.s.braga/" target="_blank"><img src="https://img.shields.io/badge/-Instagram-%23E4405F?style=for-the-badge&logo=instagram&logoColor=white" target="_blank"></a>
-  <a href = "mailto:gabrielalexandre1924@gmail.com"><img src="https://img.shields.io/badge/-Gmail-%23333?style=for-the-badge&logo=gmail&logoColor=white" target="_blank"></a>
-  <a href="https://www.linkedin.com/in/gabriel-a-s-braga/" target="_blank"><img src="https://img.shields.io/badge/-LinkedIn-%230077B5?style=for-the-badge&logo=linkedin&logoColor=white" target="_blank"></a> 
-  <a href="https://twitter.com/Gabriel_A_S_B" target="_blank"><img src="https://img.shields.io/badge/Twitter-1DA1F2?style=for-the-badge&logo=twitter&logoColor=white"></a> 
- 
-  ![Snake animation](https://github.com/snyper103/snyper103/blob/output/github-contribution-grid-snake.svg)
- 
-</div>
+### Selected Production Impact
+
+| System & Domain | Verified Scale & Outcome | Architecture & Stack |
+| --- | --- | --- |
+| **Cloud-Native Threat Inspection**<br>
+
+<br>*Itaú Unibanco · Cybersecurity* | Scaled peak load throughput **~19x** (**~130 → 2,500+ req/s**), replacing a blocking monolith with FinOps efficiency | `Go` `AWS (ECS, S3, SQS, SNS, DynamoDB)` `EDA` `Backpressure` `Datadog` |
+| **Detection Ecosystem Re-Architecture**<br>
+
+<br>*Axur · Digital Risk Protection* | Co-engineered **~15,000x** monthly capacity growth (**1M/mo → 500M+ detections/day**) with high availability | `Java` `Kotlin` `Python` `Apache Spark` `Redis` `AWS` |
+| **Edge Deduplication Engine**<br>
+
+<br>*Axur · Ingestion & FinOps* | Filtered redundant leak events at the ingestion boundary, substantially cutting cloud storage & downstream compute spend | `Distributed Caching` `Redis` `High-Throughput Pipelines` `FinOps` |
+| **Distributed Signal Orchestrator**<br>
+
+<br>*Axur · Data Leakage Squad* | Processed **~100M threat signals/month** with tenant correlation, metadata enrichment, and lower detection latency | `Java (Spring Boot)` `RabbitMQ` `DDD` `TDD` `Microservices` |
+| **Custom Search DSL & Compiler**<br>
+
+<br>*Axur · Investigation API* | Built a query language & compiler from scratch (**lexer, parser, AST, execution engine**), expanding analytics & cutting support tickets | `Compiler Design` `Elasticsearch` `PostgreSQL` `RESTful APIs` |
+| **Secret Detection & Real-Time ML**<br>
+
+<br>*Axur · Technical Owner* | Integrated real-time ML inference into the distributed pipeline, drastically reducing false positives; led roadmap & RFC API standards | `Technical Ownership` `ML Integration` `Markdown RFCs` `Opsgenie` |
+
+### Live Engineering Telemetry
+
+Generated daily via a zero-dependency Go binary (cmd/profilegen) running on a SHA-pinned, least-privilege GitHub Actions workflow.
+
+### Core Tech Stack & Foundations
+
+| Layer | Technologies & Engineering Practices |
+| --- | --- |
+| **Languages** | `Go (Golang)` · `Java` · `Python` · `Kotlin` · `C / C++` |
+| **Architecture** | Distributed Systems · Event-Driven Architecture (EDA) · Microservices · System Design · DDD · TDD · Clean Architecture · Concurrency & Backpressure · Custom DSLs & Compilers |
+| **Cloud (AWS)** | ECS · Fargate · EC2 · Lambda · S3 · SQS · SNS · DynamoDB · RDS · ElastiCache · Route 53 · NLB · IAM · KMS · CloudFormation · GuardDuty |
+| **Data & Messaging** | PostgreSQL · MySQL · DynamoDB · Redis · Elasticsearch · RabbitMQ · Apache Spark · AWS SQS / SNS |
+| **Security & Ops** | Docker · GitHub Actions · Datadog · FinOps · Data Loss Prevention (DLP) · CASB · Cloud Security · Liquibase · SonarQube · Opsgenie · ML Pipeline Integration |
+
+* **B.E. in Computer Engineering** — Federal University of Technology - Paraná (**UTFPR**, Graduated Dec 2023).
+* **ICPC / SBC Regional Programming Marathon** — **8th Place** (Paraná Regional, 2020), grounded in Data Structures, Algorithms, Graph Theory, and Dynamic Programming.
+* **Undergraduate Scientific Research (3 years)** — Digital control algorithms and electronic power management for renewable energy microgrids (C/C++), with published academic work on LCL-filter three-phase inverters.
+* **Leadership & Governance** — Led cross-team System Design and architectural governance across partner teams (Itaú Unibanco); served as Technical Owner & Interim Tech Lead (Axur); former Academic Center Treasurer and Programming Fundamentals Student Mentor (UTFPR).
+
+---
